@@ -1,30 +1,93 @@
-async function recupererTravaux() {
-    const reponse = await fetch("http://localhost:5678/api/works");
-    const travaux = await reponse.json();
 
-    // Sélection de la galerie
+// Récupération travaux et catégories
+async function recupererDonnees() {
+    const reponseTravaux = await fetch("http://localhost:5678/api/works");
+    const travaux = await reponseTravaux.json();
+
+    const reponseCategories = await fetch("http://localhost:5678/api/categories");
+    const categories = await reponseCategories.json();
+
+// Affichage filtres et travaux
+    afficherFiltres(categories, travaux);
+    afficherTravaux(travaux);
+}
+
+// Affichage travaux dans galerie
+function afficherTravaux(travaux) {
     const galerie = document.querySelector(".gallery");
+    galerie.innerHTML = "";
 
-    // Parcours des travaux
     travaux.forEach(travail => {
-
-        // Création balise figure
         const figure = document.createElement("figure");
-
-        // Création balise image
         const image = document.createElement("img");
         image.src = travail.imageUrl;
         image.alt = travail.title;
 
-        // Création légende
         const legende = document.createElement("figcaption");
         legende.textContent = travail.title;
 
-        // Lien parent/enfant dans le html
         figure.appendChild(image);
         figure.appendChild(legende);
         galerie.appendChild(figure);
     });
 }
 
-recupererTravaux();
+
+// Création des filtres
+
+function afficherFiltres(categories, travaux) {
+    const filtres = document.querySelector(".filters");
+
+    // Création du bouton Tous
+
+    const boutonTous = document.createElement("button");
+    boutonTous.textContent = "Tous";
+    boutonTous.classList.add("active");
+    boutonTous.type = "button";
+
+    filtres.appendChild(boutonTous);
+
+    // Événement au clic sur Tous
+
+    boutonTous.addEventListener("click", () => {
+        afficherTravaux(travaux);
+        changerFiltreActif(boutonTous);
+    });
+
+    // Création boutons catégories
+
+    categories.forEach(categorie => {
+        const bouton = document.createElement("button");
+
+        bouton.textContent = categorie.name;
+        bouton.type = "button";
+
+        filtres.appendChild(bouton);
+
+        // Événement au clic sur une catégorie
+
+        bouton.addEventListener("click", () => {
+            const travauxFiltres = travaux.filter(travail => {
+                return travail.categoryId === categorie.id;
+            });
+
+            afficherTravaux(travauxFiltres);
+            changerFiltreActif(bouton);
+        });
+    });
+}
+
+
+// Gestion du bouton actif
+
+function changerFiltreActif(boutonSelectionne) {
+    const boutons = document.querySelectorAll(".filters button");
+
+    boutons.forEach(bouton => {
+        bouton.classList.remove("active");
+    });
+
+    boutonSelectionne.classList.add("active");
+}
+
+recupererDonnees();
