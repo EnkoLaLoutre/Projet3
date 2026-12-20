@@ -7,7 +7,7 @@ async function recupererDonnees() {
     const reponseCategories = await fetch("http://localhost:5678/api/categories");
     const categories = await reponseCategories.json();
 
-// Affichage filtres et travaux
+    // Affichage filtres et travaux
     afficherFiltres(categories, travaux);
     afficherTravaux(travaux);
 }
@@ -91,3 +91,4 @@ function changerFiltreActif(boutonSelectionne) {
 }
 
 recupererDonnees();
+
