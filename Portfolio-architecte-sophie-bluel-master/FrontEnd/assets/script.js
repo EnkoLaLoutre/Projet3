@@ -1,94 +1,91 @@
 
-// Récupération travaux et catégories
-async function recupererDonnees() {
-    const reponseTravaux = await fetch("http://localhost:5678/api/works");
-    const travaux = await reponseTravaux.json();
+// Récupération des données
+async function getData() {
+    const answerWorks = await fetch("http://localhost:5678/api/works");
+    const works = await answerWorks.json();
 
-    const reponseCategories = await fetch("http://localhost:5678/api/categories");
-    const categories = await reponseCategories.json();
+    const answerCategories = await fetch("http://localhost:5678/api/categories");
+    const categories = await answerCategories.json();
 
-    // Affichage filtres et travaux
-    afficherFiltres(categories, travaux);
-    afficherTravaux(travaux);
+    return { works, categories };
 }
 
-// Affichage travaux dans galerie
-function afficherTravaux(travaux) {
-    const galerie = document.querySelector(".gallery");
-    galerie.innerHTML = "";
+// Initialisation
+async function init() {
+    const { works, categories } = await getData();
 
-    travaux.forEach(travail => {
+    showWorks(works);
+    showFilters(categories, works);
+}
+
+// Affichage des travaux
+function showWorks(works, filter = 0) {
+    const gallery = document.querySelector(".gallery");
+    gallery.innerHTML = "";
+
+    const filteredWorks = filter === 0
+        ? works
+        : works.filter(work => work.categoryId === filter);
+
+    const fragment = document.createDocumentFragment();
+
+    for (const work of filteredWorks) {
         const figure = document.createElement("figure");
-        const image = document.createElement("img");
-        image.src = travail.imageUrl;
-        image.alt = travail.title;
 
-        const legende = document.createElement("figcaption");
-        legende.textContent = travail.title;
+        figure.innerHTML = `
+            <img src="${work.imageUrl}" alt="${work.title}">
+            <figcaption>${work.title}</figcaption>
+        `;
 
-        figure.appendChild(image);
-        figure.appendChild(legende);
-        galerie.appendChild(figure);
-    });
+        fragment.appendChild(figure);
+    }
+
+    gallery.appendChild(fragment);
 }
-
 
 // Création des filtres
+function showFilters(categories, works) {
+    const filters = document.querySelector(".filters");
+    const fragment = document.createDocumentFragment();
 
-function afficherFiltres(categories, travaux) {
-    const filtres = document.querySelector(".filters");
+    // Bouton Tous
+    const buttonAll = document.createElement("button");
+    buttonAll.textContent = "Tous";
+    buttonAll.type = "button";
+    buttonAll.classList.add("active");
 
-    // Création du bouton Tous
-
-    const boutonTous = document.createElement("button");
-    boutonTous.textContent = "Tous";
-    boutonTous.classList.add("active");
-    boutonTous.type = "button";
-
-    filtres.appendChild(boutonTous);
-
-    // Événement au clic sur Tous
-
-    boutonTous.addEventListener("click", () => {
-        afficherTravaux(travaux);
-        changerFiltreActif(boutonTous);
+    buttonAll.addEventListener("click", () => {
+        showWorks(works);
+        changeActifFilter(buttonAll);
     });
 
-    // Création boutons catégories
+    fragment.appendChild(buttonAll);
 
-    categories.forEach(categorie => {
-        const bouton = document.createElement("button");
+    // Boutons des catégories
+    for (const category of categories) {
+        const button = document.createElement("button");
+        button.textContent = category.name;
+        button.type = "button";
 
-        bouton.textContent = categorie.name;
-        bouton.type = "button";
-
-        filtres.appendChild(bouton);
-
-        // Événement au clic sur une catégorie
-
-        bouton.addEventListener("click", () => {
-            const travauxFiltres = travaux.filter(travail => {
-                return travail.categoryId === categorie.id;
-            });
-
-            afficherTravaux(travauxFiltres);
-            changerFiltreActif(bouton);
+        button.addEventListener("click", () => {
+            showWorks(works, category.id);
+            changeActifFilter(button);
         });
-    });
+
+        fragment.appendChild(button);
+    }
+
+    filters.appendChild(fragment);
 }
 
+// Gestion du filtre actif
+function changeActifFilter(selectedButton) {
+    document.querySelector(".active").classList.remove("active");
 
-// Gestion du bouton actif
-
-function changerFiltreActif(boutonSelectionne) {
-    const boutons = document.querySelectorAll(".filters button");
-
-    boutons.forEach(bouton => {
-        bouton.classList.remove("active");
-    });
-
-    boutonSelectionne.classList.add("active");
+    selectedButton.classList.add("active");
 }
 
-recupererDonnees();
+// Lancement du programme
+init();
 
+// mini 5, mais jusqu'à étape 7 au mieux
